@@ -1567,7 +1567,8 @@ function downloadPDF(){
   if(!el||!el.innerHTML){toast('❌ Tidak ada konten!');return}
   const fname=(prevTitle||'Dokumen').replace(/[^a-zA-Z0-9]/g,'-').toLowerCase()+'.pdf';
   toast('⏳ Menyiapkan PDF...');
-  html2pdf().set({margin:[8,8,8,8],filename:fname,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,letterRendering:true,allowTaint:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','p','.ttd-area','.surat-judul']}}).from(el).save().then(()=>toast('✅ PDF berhasil didownload!'));
+  const sr=el.querySelector('.surat'),pt=sr?sr.style.paddingTop:'';if(sr)sr.style.paddingTop='0';
+  html2pdf().set({margin:[20,8,20,8],filename:fname,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,letterRendering:true,allowTaint:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','p','.ttd-area','.surat-judul']}}).from(el).save().then(()=>toast('✅ PDF berhasil didownload!')).finally(()=>{if(sr)sr.style.paddingTop=pt});
 }
 
 // ══════ UTILS ══════
