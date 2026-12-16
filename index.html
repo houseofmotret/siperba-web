@@ -468,7 +468,7 @@ tr:hover td{background:var(--gp)}
   <div class="modal" style="width:680px">
     <div class="mtitle" id="basttitle">📄 Buat BAST Baru</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <div class="fg"><label>Nomor BAST</label><input class="fi" type="text" id="bastno" readonly style="background:var(--s2)"/></div>
+      <div class="fg"><label>Nomor BAST <span style="text-transform:none;font-weight:500"><input type="checkbox" id="bastno-manual" onchange="toggleBastNo()" style="vertical-align:middle;margin-left:6px"/> ketik manual</span></label><input class="fi" type="text" id="bastno" readonly style="background:var(--s2)"/></div>
       <div class="fg"><label>Tanggal</label><input class="fi" type="date" id="bastdate"/></div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -476,6 +476,7 @@ tr:hover td{background:var(--gp)}
       <div class="fg"><label>Nama Penerima</label><select class="fi" id="bastpenerima"><option value="">-- Pilih --</option></select></div>
     </div>
     <div id="bastpenerimanip" style="font-size:11px;color:var(--t3);margin-top:-10px;margin-bottom:12px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="fg"><label>TTD Pihak Pertama (Menyerahkan) <span style="text-transform:none;font-weight:500"><input type="checkbox" id="bast1-man" onchange="toggleBastMan(1)" style="vertical-align:middle;margin-left:6px"/> ketik manual</span></label><div id="bast1-hint" style="font-size:11px;color:var(--t3)">Default: nama akun yang login</div><div id="bast1-box" style="display:none"><input class="fi" type="text" id="bast1-nama" placeholder="Nama lengkap + gelar" style="margin-bottom:6px"/><input class="fi" type="text" id="bast1-nip" placeholder="NIP"/></div></div><div class="fg"><label>TTD Pihak Kedua (Menerima) <span style="text-transform:none;font-weight:500"><input type="checkbox" id="bast2-man" onchange="toggleBastMan(2)" style="vertical-align:middle;margin-left:6px"/> ketik manual</span></label><div id="bast2-hint" style="font-size:11px;color:var(--t3)">Default: penerima yang dipilih</div><div id="bast2-box" style="display:none"><input class="fi" type="text" id="bast2-nama" placeholder="Nama lengkap + gelar" style="margin-bottom:6px"/><input class="fi" type="text" id="bast2-nip" placeholder="NIP"/></div></div></div>
     <div class="fg"><label>Keterangan</label><input class="fi" type="text" id="bastket" placeholder="Berdasarkan kebutuhan operasional..."/></div>
     <div style="margin-bottom:14px">
       <label style="font-size:11px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:8px">Tambah Barang</label>
@@ -913,7 +914,7 @@ function atAll(){return`<div class="topbar"><div class="ptitle"><h1>Semua Pengaj
 // ADMIN
 function adDash(){const appr=db.requests.filter(r=>r.status==='approved').length,done=db.requests.filter(r=>r.status==='done').length;return`${bcBanner()}<div class="topbar"><div class="ptitle"><h1>Dashboard Admin</h1></div><div class="tright"><button class="btn bgld bsm" onclick="openM('m-bc')">📣 Broadcast</button></div></div><div class="sg sg3"><div class="sc gld" onclick="navTo('ad-proc')"><div class="sicon">📦</div><div class="slbl">Perlu Diproses</div><div class="sval">${appr}</div><div class="snav-hint">Klik untuk proses →</div></div><div class="sc" onclick="navTo('ad-bast')"><div class="sicon">📄</div><div class="slbl">Buat BAST</div><div class="sval">${db.basts.length}</div><div class="snav-hint">Klik untuk distribusi →</div></div><div class="sc noclick"><div class="sicon">✅</div><div class="slbl">Selesai</div><div class="sval">${done}</div></div></div><div class="card"><div class="ch"><div class="ct">Perlu Diproses</div><button class="btn bp bsm" onclick="navTo('ad-proc')">Lihat Semua</button></div>${rqTbl(db.requests.filter(r=>r.status==='approved').slice(0,3),'admin')}</div>`;}
 function adProc(){const reqs=db.requests.filter(r=>r.status==='approved');return`<div class="topbar"><div class="ptitle"><h1>Perlu Diproses</h1><p>${reqs.length} pengajuan</p></div></div><div class="card">${reqs.length?rqTbl(reqs,'admin'):empt('📭','Tidak ada yang perlu diproses')}</div>`;}
-function adBastPage(){return`<div class="topbar"><div class="ptitle"><h1>BAST</h1><p>Berita Acara Serah Terima</p></div><div class="tright"><button class="btn bp" onclick="openBAST()">+ Buat BAST Baru</button></div></div><div class="card"><div class="ch"><div class="ct">Daftar BAST</div></div>${db.basts.length?`<div class="tw"><table><thead><tr><th>No. BAST</th><th>Tanggal</th><th>Satker Penerima</th><th>Penerima</th><th>NIP Penerima</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody>${db.basts.map(b=>`<tr><td><span class="sn">${esc(b.noSurat)}</span></td><td>${esc(b.date)}</td><td>${esc(b.satkerPenerima)}</td><td class="fbold">${esc(b.penerima)}</td><td><span class="fmono tmut" style="font-size:11px">${esc(b.penerimaНip||'-')}</span></td><td>${esc(b.adminNama)}</td><td><div class="flex gap2"><button class="btn bgh bxs" onclick="prevBASTById('${esc(b.id)}')">👁️ Preview</button><button class="btn bd bxs" onclick="delBAST('${esc(b.id)}')">🗑️</button></div></td></tr>`).join('')}</tbody></table></div>`:empt('📄','Belum ada BAST. Klik + Buat BAST Baru.')}</div>`;}
+function adBastPage(){return`<div class="topbar"><div class="ptitle"><h1>BAST</h1><p>Berita Acara Serah Terima</p></div><div class="tright"><button class="btn bp" onclick="openBAST()">+ Buat BAST Baru</button></div></div><div class="card"><div class="ch"><div class="ct">Daftar BAST</div></div>${db.basts.length?`<div class="tw"><table><thead><tr><th>No. BAST</th><th>Tanggal</th><th>Satker Penerima</th><th>Penerima</th><th>NIP Penerima</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody>${db.basts.map(b=>`<tr><td><span class="sn">${esc(b.noSurat)}</span></td><td>${esc(b.date)}</td><td>${esc(b.satkerPenerima)}</td><td class="fbold">${esc(b.penerima)}</td><td><span class="fmono tmut" style="font-size:11px">${esc(b.penerimaНip||'-')}</span></td><td>${esc(b.dibuatOleh||b.adminNama)}</td><td><div class="flex gap2"><button class="btn bgh bxs" onclick="prevBASTById('${esc(b.id)}')">👁️ Preview</button><button class="btn bd bxs" onclick="delBAST('${esc(b.id)}')">🗑️</button></div></td></tr>`).join('')}</tbody></table></div>`:empt('📄','Belum ada BAST. Klik + Buat BAST Baru.')}</div>`;}
 function adItems(){return`<div class="topbar"><div class="ptitle"><h1>Kelola Barang</h1></div><div class="tright"><button class="btn bgh bsm" onclick="openM('m-import')">📥 Import Excel</button><button class="btn bp" onclick="openAddItem()">+ Tambah Barang</button></div></div><div class="card">${db.items.length===0?`<div class="alert aw"><span>⚠️</span> Belum ada barang.</div>`:''} ${itemsTbl(cu.role==='superadmin')}</div>`;}
 function adHist(){const done=db.requests.filter(r=>r.status==='done').reverse();return`<div class="topbar"><div class="ptitle"><h1>Riwayat Distribusi</h1></div></div><div class="card">${done.length?rqTbl(done,'admin'):empt('📭','Belum ada')}</div>`;}
 
@@ -1324,6 +1325,9 @@ async function importBastFile(inp){
   }catch(e){toast('❌ '+e.message)}
   hideLoading();
 }
+function bastNoTpl(){const d=new Date();return 'B-'+'\u00A0'.repeat(15)+'/Kk.06.11.01/KU.00/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
+function toggleBastNo(){const c=G('bastno-manual').checked,el=G('bastno');el.readOnly=!c;el.style.background=c?'':'var(--s2)';if(c){el.value='';el.placeholder='Contoh: B-123/Kk.06.11.01/KU.00/12/2026';el.focus()}else{el.placeholder='';el.value=bastNoTpl()}}
+function toggleBastMan(k){const c=G('bast'+k+'-man').checked;G('bast'+k+'-box').style.display=c?'block':'none';G('bast'+k+'-hint').style.display=c?'none':'block';if(!c){S2('bast'+k+'-nama','');S2('bast'+k+'-nip','')}}
 function setBastQty(i,v){bastCart[i].qty=parseFloat(v)||1}
 function setBastUnit(i,v){bastCart[i].unit=v.trim();renderBastCartTable()}
 function delBastRow(i){bastCart.splice(i,1);renderBastCartTable()}
@@ -1341,6 +1345,7 @@ async function openBAST(){
   S2('bastket',''); S2('bast-search',''); S2('bast-qty','1'); S2('bast-sat','');
   popSatker('bastsatker'); G('bastpenerima').innerHTML='<option value="">-- Pilih --</option>';
   G('bastpenerimanip').textContent='';
+  G('bastno-manual').checked=false;toggleBastNo();[1,2].forEach(k=>{G('bast'+k+'-man').checked=false;toggleBastMan(k)});
   renderBastCartTable(); openM('m-bast');
 }
 function loadPenerima(){
@@ -1350,11 +1355,11 @@ function loadPenerima(){
   s.onchange=function(){const opt=this.options[this.selectedIndex];const nip=opt.getAttribute('data-nip')||'';G('bastpenerimanip').textContent=nip?`NIP: ${nip}`:'';s._nip=nip;};
 }
 function addToBastCart(){if(!selBarangBast){toast('❌ Pilih barang dari dropdown!');return}const qty=parseInt(V('bast-qty'))||1,sat=V('bast-sat')||selBarangBast.unit;if(bastCart.find(c=>c.nama===selBarangBast.nama)){toast('⚠️ Barang sudah ada!');return}bastCart.push({nama:selBarangBast.nama,kode:selBarangBast.kode,qty,unit:sat});selBarangBast=null;S2('bast-search','');S2('bast-qty','1');S2('bast-sat','');renderBastCartTable();toast('✅ Ditambahkan!');}
-function getBastData(){const date=G('bastdate').value,satker=V('bastsatker'),no=G('bastno').value,ket=V('bastket');const penEl=G('bastpenerima');const penerima=penEl.value?(penEl.options[penEl.selectedIndex]?.text?.split(' — NIP:')[0]||''):'';const penNip=penEl.value?(penEl._nip||''):'';return{date,satkerPenerima:satker,noSurat:no,keterangan:ket,penerima,penerimaНip:penNip,adminNama:cu.nama,adminNip:cu.nip,items:JSON.parse(JSON.stringify(bastCart))};}
-function previewBASTModal(){const d=getBastData();if(!d.date||!d.satkerPenerima||!d.penerima){toast('❌ Lengkapi data!');return}if(!bastCart.length){toast('❌ Tambahkan barang!');return}showPrev('📄 Preview BAST',renderBASTHtml(d));}
+function getBastData(){const date=G('bastdate').value,satker=V('bastsatker'),no=G('bastno').value,ket=V('bastket');const penEl=G('bastpenerima');const m1=G('bast1-man').checked,m2=G('bast2-man').checked;const penerima=m2?V('bast2-nama').trim():(penEl.value?(penEl.options[penEl.selectedIndex]?.text?.split(' — NIP:')[0]||''):'');const penNip=m2?V('bast2-nip').trim():(penEl.value?(penEl._nip||''):'');return{date,satkerPenerima:satker,noSurat:no,keterangan:ket,penerima,penerimaНip:penNip,adminNama:m1?V('bast1-nama').trim():cu.nama,adminNip:m1?V('bast1-nip').trim():cu.nip,dibuatOleh:cu.nama,items:JSON.parse(JSON.stringify(bastCart))};}
+function previewBASTModal(){const d=getBastData();if(!d.date||!d.satkerPenerima||!d.penerima||!d.adminNama||(G('bastno-manual').checked&&!d.noSurat.trim())){toast('❌ Lengkapi data!');return}if(!bastCart.length){toast('❌ Tambahkan barang!');return}showPrev('📄 Preview BAST',renderBASTHtml(d));}
 async function saveBAST(){
   const d=getBastData();
-  if(!d.date||!d.satkerPenerima||!d.penerima){toast('❌ Lengkapi data!');return}
+  if(!d.date||!d.satkerPenerima||!d.penerima||!d.adminNama||(G('bastno-manual').checked&&!d.noSurat.trim())){toast('❌ Lengkapi data!');return}
   if(!bastCart.length){toast('❌ Tambahkan barang!');return}
   if(bastCart.some(c=>!String(c.unit||'').trim())){toast('❌ Isi satuan semua barang!');return}
   showLoading('Menyimpan BAST...');
@@ -1561,7 +1566,7 @@ function downloadPDF(){
   if(!el||!el.innerHTML){toast('❌ Tidak ada konten!');return}
   const fname=(prevTitle||'Dokumen').replace(/[^a-zA-Z0-9]/g,'-').toLowerCase()+'.pdf';
   toast('⏳ Menyiapkan PDF...');
-  html2pdf().set({margin:[8,8,8,8],filename:fname,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,letterRendering:true,allowTaint:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['avoid-all','css','legacy']}}).from(el).save().then(()=>toast('✅ PDF berhasil didownload!'));
+  html2pdf().set({margin:[8,8,8,8],filename:fname,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,letterRendering:true,allowTaint:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','p','.ttd-area','.surat-judul']}}).from(el).save().then(()=>toast('✅ PDF berhasil didownload!'));
 }
 
 // ══════ UTILS ══════
@@ -1599,7 +1604,7 @@ Object.assign(window, {
   openAddItem,openEditItem,saveItem,delItem,
   openAddUser,openEditUser,saveUser,delUser,openConf,confirmUser,rejectUser,openRP,confirmRP,
   sendBC,delBC,openSetting,saveSetting,saveSettingInline,
-  openBAST,importBastFile,setBastQty,setBastUnit,delBastRow,loadPenerima,addToBastCart,renderBastCartTable,previewBASTModal,saveBAST,prevBASTById,delBAST,
+  openBAST,toggleBastNo,toggleBastMan,importBastFile,setBastQty,setBastUnit,delBastRow,loadPenerima,addToBastCart,renderBastCartTable,previewBASTModal,saveBAST,prevBASTById,delBAST,
   prevSurat,openProfil,uploadFoto,saveProfil,showPrev,closePrev,downloadPDF,
   downloadTemplate,handleImportFile,handleImportDrop,resetImport,confirmImport,
   openAddSatker,openEditSatker,saveSatker,delSatker,openAssign,saveAssign,
